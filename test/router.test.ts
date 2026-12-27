@@ -194,9 +194,9 @@ describe("hsub and subagents", () => {
   });
   test("subagent model follows live usage", () => {
     const hot = (t: any) => (t.account === "claude" ? { usedPercent: 95, source: "t" } : null);
-    expect(renderAgent(cfg, "plan", { exhausted: {}, usage: none })).toContain("model: opus");
+    expect(renderAgent(cfg, "plan", { exhausted: {}, usage: none })).toContain("model: claude-opus-5-6");
     const body = renderAgent(cfg, "plan", { exhausted: {}, usage: hot });
-    expect(body).toContain("model: opus"); // claude-work:opus still has room
+    expect(body).toContain("model: claude-opus-5-6"); // claude-work:claude-opus-5-6 still has room
     expect(body).toContain(GENERATED_MARK);
     const allHot = () => ({ usedPercent: 99, source: "t" });
     expect(renderAgent(parseConfig('[tiers.q]\nchain=["claude:claude-haiku-5-5"]'), "q", { exhausted: {}, usage: allHot })).not.toContain("model:");
