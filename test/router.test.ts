@@ -18,7 +18,7 @@ describe("config", () => {
   });
   test("target specs build native args", () => {
     expect(buildArgs("claude", "opus")).toEqual(["--model", "opus"]);
-    expect(buildArgs("codex", "gpt-5.5", "high")).toEqual(["-m", "gpt-5.5", "-c", 'model_reasoning_effort="high"']);
+    expect(buildArgs("codex", "gpt-6.1-sol", "high")).toEqual(["-m", "gpt-6.1-sol", "-c", 'model_reasoning_effort="high"']);
     expect(parseTarget({ kind: "claude", model: "opus", args: ["--x"] }).args).toEqual(["--x"]);
   });
   test("rejects unknown default tier and empty chains", () => {
@@ -117,10 +117,10 @@ kind = "claude"
 env = { CLAUDE_CONFIG_DIR = "~/.claude-work" }
 max_used = 80
 [tiers.plan]
-chain = ["claude:opus", "claude-work:opus", "codex:gpt-5.5"]
+chain = ["claude:claude-opus-5-6", "claude-work:claude-opus-5-6", "codex:gpt-6.1-sol"]
 fallback_tier = "quick"
 [tiers.quick]
-chain = ["claude:haiku"]
+chain = ["claude:claude-haiku-5-5"]
 `;
 const none = () => null;
 
@@ -143,18 +143,18 @@ describe("planning", () => {
   const cfg = parseConfig(MULTI);
   const ids = (c: ReturnType<typeof planCandidates>) => c.filter((x) => !x.skip).map((x) => x.target.id);
   test("everything usable: chain then fallback tier, in order", () => {
-    expect(ids(planCandidates(cfg, "plan", { exhausted: {}, usage: none }))).toEqual(["claude:opus", "claude-work:opus", "codex:gpt-5.5", "claude:haiku"]);
+    expect(ids(planCandidates(cfg, "plan", { exhausted: {}, usage: none }))).toEqual(["claude:claude-opus-5-6", "claude-work:claude-opus-5-6", "codex:gpt-6.1-sol", "claude:claude-haiku-5-5"]);
   });
   test("over threshold skips only that account (per-account max_used)", () => {
     const usage = (t: any) => (t.account === "claude" ? { usedPercent: 91, source: "t" } : t.account === "claude-work" ? { usedPercent: 85, source: "t" } : null);
     const c = planCandidates(cfg, "plan", { exhausted: {}, usage });
-    expect(c.find((x) => x.target.id === "claude:opus")!.skip).toContain("91%");
-    expect(c.find((x) => x.target.id === "claude-work:opus")!.skip).toContain("80%");
-    expect(ids(c)).toEqual(["codex:gpt-5.5"]);
+    expect(c.find((x) => x.target.id === "claude:claude-opus-5-6")!.skip).toContain("91%");
+    expect(c.find((x) => x.target.id === "claude-work:claude-opus-5-6")!.skip).toContain("80%");
+    expect(ids(c)).toEqual(["codex:gpt-6.1-sol"]);
   });
   test("parked account blocks all its models and tiers", () => {
     const exhausted = { claude: { until: "x", reason: "r", at: "x" } };
-    expect(ids(planCandidates(cfg, "plan", { exhausted, usage: none }))).toEqual(["claude-work:opus", "codex:gpt-5.5"]);
+    expect(ids(planCandidates(cfg, "plan", { exhausted, usage: none }))).toEqual(["claude-work:claude-opus-5-6", "codex:gpt-6.1-sol"]);
   });
   test("fallback_tier cycles do not loop", () => {
     const c = parseConfig('[tiers.a]\nchain=["claude"]\nfallback_tier="b"\n[tiers.b]\nchain=["codex"]\nfallback_tier="a"');
@@ -187,8 +187,8 @@ describe("hsub and subagents", () => {
   const cfg = parseConfig(MULTI);
   test("headless commands per kind", () => {
     const [opus, , codex] = cfg.tiers.plan!.chain;
-    expect(headlessCommand(opus!, "t")).toEqual(["claude", "-p", "--model", "opus", "t"]);
-    expect(headlessCommand(codex!, "t")).toEqual(["codex", "exec", "-m", "gpt-5.5", "t"]);
+    expect(headlessCommand(opus!, "t")).toEqual(["claude", "-p", "--model", "claude-opus-5-6", "t"]);
+    expect(headlessCommand(codex!, "t")).toEqual(["codex", "exec", "-m", "gpt-6.1-sol", "t"]);
     expect(headlessCommand({ ...opus!, kind: "agy", args: ["--model", "m"] }, "t")).toEqual(["agy", "-p", "--model", "m", "t"]);
     expect(headlessCommand({ ...opus!, kind: "gemini" }, "t")).toBeNull();
   });
@@ -199,7 +199,7 @@ describe("hsub and subagents", () => {
     expect(body).toContain("model: opus"); // claude-work:opus still has room
     expect(body).toContain(GENERATED_MARK);
     const allHot = () => ({ usedPercent: 99, source: "t" });
-    expect(renderAgent(parseConfig('[tiers.q]\nchain=["claude:haiku"]'), "q", { exhausted: {}, usage: allHot })).not.toContain("model:");
+    expect(renderAgent(parseConfig('[tiers.q]\nchain=["claude:claude-haiku-5-5"]'), "q", { exhausted: {}, usage: allHot })).not.toContain("model:");
   });
 });
 
@@ -215,9 +215,9 @@ session_model = "sonnet"
 tier = "quick"
 match = ["typo"]
 [tiers.plan]
-chain = ["claude:claude-sonnet-5-5", "codex:gpt-6.1-sol:high"]
+chain = ["claude:claude-opus-5-6", "codex:gpt-6.1-sol:high"]
 [tiers.impl]
-chain = ["claude:claude-sonnet-5-5", "codex:gpt-6.1-sol:medium"]
+chain = ["claude:claude-sonnet-5-6", "codex:gpt-6.1-sol:medium"]
 [tiers.quick]
 chain = ["claude:claude-haiku-5-5", "codex:gpt-6-luna:low"]
 `);

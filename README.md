@@ -72,7 +72,7 @@ Inside Claude Code, the installed hooks add a per-message hint ("delegate this t
 prompt ─► regex rules ─► Jev (key set) or Haiku ─► default tier
               └──────────── tier: plan | impl | quick | yours ◄────┘
                                       │
-        chain, in order:  claude:sonnet → codex:sol → agy:flash
+        chain, in order:  claude:claude-sonnet-5-6 → codex:gpt-6.1-sol → agy:flash
                                       │
    skip a target if its account is parked or at/over max_used (90%)
                                       │
@@ -89,11 +89,11 @@ tier = "plan"
 match = ["\\b(architect|design|rfc|security)\\b"]
 
 [tiers.plan]
-chain = ["claude:sonnet", "codex:gpt-6.1-sol:high", "agy:gemini-4-carbon-medium"]
+chain = ["claude:claude-sonnet-5-6", "codex:gpt-6.1-sol:high", "agy:gemini-4-carbon-medium"]
 fallback_tier = "impl"                   # all spent? step down to something simpler
 
 [tiers.quick]
-chain = ["claude:haiku", "codex:gpt-6-luna:low"]
+chain = ["claude:claude-haiku-5-5", "codex:gpt-6-luna:low"]
 ```
 
 ## Three ways in

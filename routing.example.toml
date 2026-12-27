@@ -79,16 +79,16 @@ mode = "on-switch"             # summarize only when work moves to another accou
 # Table form for full control:
 #   { account = "claude-work", model = "opus", max_used = 70, env = { FOO = "1" } }
 [tiers.plan]
-chain = ["claude:opus", "codex:gpt-5.5:high", "claude:sonnet"]
+chain = ["claude:claude-opus-5-6", "codex:gpt-6.1-sol:high", "claude:claude-sonnet-5-6"]
 fallback_tier = "impl"
 description = "Use for architecture decisions, hard debugging, security-sensitive design and reviews."
 
 [tiers.impl]
-chain = ["claude:sonnet", "codex:gpt-5.5:medium"]
+chain = ["claude:claude-sonnet-5-6", "codex:gpt-6.1-sol:medium"]
 fallback_tier = "quick"
 
 [tiers.quick]
-chain = ["claude:haiku", "codex:gpt-5.5:low"]
+chain = ["claude:claude-haiku-5-5", "codex:gpt-6-luna:low"]
 description = "Use PROACTIVELY for grep, finding definitions, renames, summaries and small mechanical edits."
 
 # ---- Limit detection -------------------------------------------------------

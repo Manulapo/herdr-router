@@ -86,7 +86,7 @@ Without this section, each kind is one implicit account named after the kind (`c
 
 ```toml
 [tiers.impl]
-chain = ["claude:sonnet", "codex:gpt-5.5:medium", "agy:gemini-3.8-flash-medium"]
+chain = ["claude:claude-sonnet-5-6", "codex:gpt-6.1-sol:medium", "agy:gemini-3.8-flash-medium"]
 fallback_tier = "quick"
 ```
 
@@ -104,10 +104,10 @@ String form `account-or-kind[:model[:effort]]`:
 
 | Target | What runs |
 |---|---|
-| `claude:sonnet` | `claude --model sonnet` |
-| `codex:gpt-5.5:high` | `codex -m gpt-5.5 -c model_reasoning_effort="high"` |
+| `claude:claude-sonnet-5-6` | `claude --model claude-sonnet-5-6` |
+| `codex:gpt-6.1-sol:high` | `codex -m gpt-6.1-sol -c model_reasoning_effort="high"` |
 | `agy:gemini-3.8-flash-medium` | `agy --model gemini-3.8-flash-medium` |
-| `claude-work:opus` | account `claude-work`, `--model opus`, with that account's `env` |
+| `claude-work:claude-opus-5-6` | account `claude-work`, `--model claude-opus-5-6`, with that account's `env` |
 
 Table form for full control:
 
